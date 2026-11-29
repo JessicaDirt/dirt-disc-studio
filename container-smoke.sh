@@ -49,10 +49,16 @@ for _ in range(60):
 else:
     raise SystemExit("Container did not become healthy after restart.")
 with urlopen(base + "/api/projects") as response:
-    assert any(item["title"] == "Browser smoke" for item in json.load(response))
+    project = next(item for item in json.load(response) if item["title"] == "Browser cassette smoke")
+with urlopen(base + "/api/projects/" + project["id"]) as response:
+    assert json.load(response)["cassette_layout"] == "fill_a"
 with urlopen(base + "/api/jobs") as response:
-    job = next(item for item in json.load(response) if item["status"] == "completed")
-with urlopen(base + job["download"]) as response:
+    jobs = {item["filename"]: item for item in json.load(response)}
+assert jobs["Browser-cassette-smoke.zip"]["stage"] == "Export deleted"
+assert "download" not in jobs["Browser-cassette-smoke.zip"]
+with urlopen(base + jobs["Browser-smoke.zip"]["download"]) as response:
     assert response.read(4) == b"PK\x03\x04"
-print("Project and export survived the container restart.")
+with urlopen(base + jobs["Browser-MP3-smoke.iso"]["download"]) as response:
+    assert response.read(16 * 2048 + 6)[16 * 2048 + 1:] == b"CD001"
+print("Project, downloadable exports, and deletion state survived the container restart.")
 PY
