@@ -1,0 +1,4 @@
+-c requirements.lock
+fastapi==0.165.0
+uvicorn==0.54.0
+mutagen==1.48.1

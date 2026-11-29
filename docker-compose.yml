@@ -1,0 +1,46 @@
+services:
+  dirt-disc-studio:
+    image: "${DSS_IMAGE:-dirt-disc-studio:0.1.0}"
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    environment:
+      MUSIC_DIRS: "${MUSIC_DIRS:-/music}"
+      CONFIG_DIR: "${CONFIG_DIR:-/config}"
+      OUTPUT_DIR: "${OUTPUT_DIR:-/output}"
+      CACHE_DIR: "${CACHE_DIR:-/cache}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-}"
+      APP_PORT: "${APP_PORT:-8787}"
+      PREVIEW_CACHE_BYTES: "${PREVIEW_CACHE_BYTES:-536870912}"
+    ports:
+      - target: ${APP_PORT:-8787}
+        published: "${PORT:-8787}"
+        host_ip: "${BIND_IP:-127.0.0.1}"
+    volumes:
+      - type: bind
+        source: "${MUSIC_PATH:-./music}"
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${CONFIG_PATH:-./data/config}"
+        target: "${CONFIG_DIR:-/config}"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${OUTPUT_PATH:-./data/output}"
+        target: "${OUTPUT_DIR:-/output}"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${CACHE_PATH:-./data/cache}"
+        target: "${CACHE_DIR:-/cache}"
+        bind:
+          create_host_path: false
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

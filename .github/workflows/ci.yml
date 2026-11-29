@@ -1,0 +1,30 @@
+name: Test release image
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - run: docker compose config --quiet
+      - run: docker build --target test -t dirt-disc-studio:test .
+      - run: docker run --rm --network none dirt-disc-studio:test
+      - run: docker build --target production -t dirt-disc-studio:0.1.0 .
+      - run: ./scripts/check-image.sh dirt-disc-studio:0.1.0
+      - run: |
+          python -m pip install -r requirements-test.txt
+          python -m playwright install --with-deps chromium
+          ./container-smoke.sh

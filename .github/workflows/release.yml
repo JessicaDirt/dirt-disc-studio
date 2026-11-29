@@ -1,0 +1,165 @@
+name: Publish approved release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing approved Git tag (v0.1.0)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$TAG" = "v$(cat VERSION)"
+          if gh release view "$TAG" --json isDraft --jq .isDraft > /tmp/release-state; then
+            grep -Fx true /tmp/release-state
+          else
+            gh release create "$TAG" --verify-tag --draft --title "Dirt Disc Studio $TAG" --notes-file CHANGELOG.md
+          fi
+  build:
+    needs: prepare
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Test the production candidate
+        run: |
+          set -euo pipefail
+          docker build --target test -t dirt-disc-studio:test .
+          docker run --rm --network none dirt-disc-studio:test
+          docker build --target production -t dirt-disc-studio:0.1.0 .
+          ./scripts/check-image.sh dirt-disc-studio:0.1.0
+          python -m pip install -r requirements-test.txt
+          python -m playwright install --with-deps chromium
+          ./container-smoke.sh
+      - name: Capture corresponding sources from the tested image
+        env:
+          ARCH: ${{ matrix.arch }}
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/studio-sources/contents /tmp/studio-sources/assets
+          docker run --rm --user 0:0 --entrypoint sh \
+            -v "$PWD/scripts/collect-sources.sh:/collect-sources.sh:ro" \
+            -v /tmp/studio-sources/contents:/bundle \
+            dirt-disc-studio:0.1.0 /collect-sources.sh /bundle
+          git archive --format=tar.gz --output=/tmp/studio-sources/application.tar.gz HEAD
+          sudo mv /tmp/studio-sources/application.tar.gz /tmp/studio-sources/contents/
+          docker image inspect --format '{{.Id}}' dirt-disc-studio:0.1.0 > /tmp/studio-sources/contents/tested-image-id.txt
+          cd /tmp/studio-sources/assets
+          name="dirt-disc-studio-${TAG}-linux-${ARCH}-sources.tar.gz"
+          tar -C ../contents -cf - . | gzip -1 | split -b 1400M -d - "$name.part-"
+          sha256sum "$name".part-* > "$name.sha256"
+          gh release upload "$TAG" "$name".part-* "$name.sha256" --clobber
+      - name: Save the tested image for publishing
+        run: docker save dirt-disc-studio:0.1.0 | gzip -1 > "$RUNNER_TEMP/studio-image.tar.gz"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: image-${{ matrix.arch }}
+          path: ${{ runner.temp }}/studio-image.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: image-*
+          path: ${{ runner.temp }}/studio-images
+      - name: Publish sources, tested platform images, and OCI indexes
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          DOCKERHUB_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          namespace=${DOCKERHUB_NAMESPACE:-$DOCKERHUB_USER}
+          test -n "$namespace" && test -n "$DOCKERHUB_USER" && test -n "$DOCKERHUB_TOKEN"
+          version=$(cat VERSION)
+          test "$TAG" = "v$version"
+          image="$namespace/dirt-disc-studio"
+          for arch in amd64 arm64; do
+            gh release view "$TAG" --json assets --jq '.assets[].name' |
+              grep -Fx "dirt-disc-studio-${TAG}-linux-${arch}-sources.tar.gz.sha256"
+          done
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USER" --password-stdin
+          trap 'docker logout >/dev/null' EXIT
+          gh release edit "$TAG" --draft=false
+          for arch in amd64 arm64; do
+            docker load --input "$RUNNER_TEMP/studio-images/image-$arch/studio-image.tar.gz"
+            test "$(docker image inspect --format '{{.Architecture}}' dirt-disc-studio:0.1.0)" = "$arch"
+            docker tag dirt-disc-studio:0.1.0 "$image:$version-$arch"
+            docker push "$image:$version-$arch"
+          done
+          docker buildx imagetools create -t "$image:$version" -t "$image:latest" \
+            "$image:$version-amd64" "$image:$version-arm64"
+  verify-public:
+    needs: publish
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - env:
+          DOCKERHUB_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+        run: |
+          set -euo pipefail
+          export DSS_IMAGE="${DOCKERHUB_NAMESPACE:-$DOCKERHUB_USER}/dirt-disc-studio:$(cat VERSION)"
+          docker pull "$DSS_IMAGE"
+          python -m pip install -r requirements-test.txt
+          python -m playwright install --with-deps chromium
+          ./container-smoke.sh

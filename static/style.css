@@ -1,0 +1,66 @@
+/* SPDX-FileCopyrightText: 2026 Dirt Disc Studio contributors
+   SPDX-License-Identifier: GPL-3.0-or-later */
+:root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #191a1c; color: #f4f0e9; --line: #454449; --panel: #242528; --accent: #ffae72; --muted: #c1bdba }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 }
+.mast, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem clamp(1rem,4vw,3rem); background: var(--panel) }
+.mast { border-bottom: 1px solid var(--line) }
+h1,h2,h3,p { margin: 0 }
+h1 { font-size: 1.35rem; letter-spacing: -.02em }
+h1 span { color: var(--accent); margin-right: .35rem }
+h2 { font-size: 1.1rem }
+h3 { margin-top: 1.25rem; font-size: 1rem }
+main { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(330px, 1.15fr); align-items: start; gap: 1rem; max-width: 1500px; margin: auto; padding: 1rem 1rem 9rem }
+section { padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0 }
+.section-head,.bar,form,.capacity { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap }
+.section-head,.paging { justify-content: space-between }
+.bar,form,.check,.capacity,#stats { margin: .65rem 0 }
+#stats,.details,#page { color: var(--muted); font-size: .85rem }
+input,button,select { font: inherit; color: inherit; min-width: 0; border: 1px solid #515057; padding: .46rem .64rem; border-radius: 6px; background: #1e1f22 }
+button:not(:disabled),select { cursor: pointer }
+button:disabled { opacity: .48 }
+button:hover:not(:disabled) { border-color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.primary { background: var(--accent); color: #251911; font-weight: 700; border-color: transparent }
+a { color: var(--accent) }
+form input { flex: 1 }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem }
+.fields label,details label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem }
+.check { display: flex; align-items: center; gap: .4rem }
+.capacity { justify-content: space-between; font-size: .85rem }
+meter { width: 100%; height: 1rem; accent-color: var(--accent) }
+.rows { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .35rem }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .45rem; background: #1d1e20; border: 1px solid #37373c; border-radius: 6px }
+.row.drag-target { border-color: var(--accent) }
+.row .name { flex: 1 1 7rem; overflow-wrap: anywhere }
+.row .name strong { display: block }
+.row img,.now-playing img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px }
+.row details { flex-basis: 100% }
+.row summary { color: var(--muted); cursor: pointer }
+details .fields { margin-top: .5rem }
+.handle { cursor: grab; touch-action: none; color: var(--accent); padding: .25rem }
+footer { position: fixed; inset: auto 0 0; border-top: 1px solid var(--line); z-index: 1 }
+.now-playing { display: flex; align-items: center; gap: .5rem }
+.transport { margin: 0 }
+audio { width: min(400px, 48vw); height: 36px }
+#notice { position: fixed; z-index: 2; bottom: 6.3rem; left: 1rem; right: 1rem; max-width: 46rem; padding: .8rem; background: #322820; border: 1px solid var(--accent); border-radius: 6px; white-space: pre-line }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; padding-bottom: 12rem }
+  footer { align-items: flex-start; flex-direction: column; gap: .25rem }
+  audio { width: min(390px,65vw) }
+  #notice { bottom: 9rem }
+}
+.fields { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+select { max-width: 100% }
+@media (max-width: 430px) {
+  .mast { align-items: flex-start; flex-wrap: wrap; gap: .45rem }
+  .project select { flex: 1 1 100% }
+}
+
+#compilation .row[data-side]:not([data-side=""])::before {
+  content: attr(data-side);
+  flex-basis: 100%;
+  color: var(--accent);
+  font-weight: 700;
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+data/
+music/
+output/
+*.iso
+*.zip
+*.wav
+*.mp3
+*.flac
+*.sqlite*
+dist/
