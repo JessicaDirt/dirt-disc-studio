@@ -84,7 +84,7 @@ jobs:
           name="dirt-disc-studio-${TAG}-linux-${ARCH}-sources.tar.gz"
           tar -C ../contents -cf - . | gzip -1 | split -b 1400M -d - "$name.part-"
           sha256sum "$name".part-* > "$name.sha256"
-          gh release upload "$TAG" "$name".part-* "$name.sha256" --clobber
+          gh release upload "$TAG" "$name".part-* "$name.sha256" --repo "$GITHUB_REPOSITORY" --clobber
       - name: Save the tested image for publishing
         run: docker save dirt-disc-studio:0.1.0 | gzip -1 > "$RUNNER_TEMP/studio-image.tar.gz"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
