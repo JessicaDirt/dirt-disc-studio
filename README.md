@@ -34,7 +34,7 @@ docker build --target production -t dirt-disc-studio:0.1.0 .
 docker compose up -d --wait
 ```
 
-Open **http://127.0.0.1:8787** and click **Rescan**. Edit `.env` to use an existing library, set the container UID and GID, or enable trusted LAN access. For a registry install, set `DSS_IMAGE` to the published image reported on the release page, then run `docker compose pull` and `docker compose up -d --wait`.
+Open **http://127.0.0.1:8787** and click **Rescan**. Edit `.env` to use an existing library, set the container UID and GID, or enable trusted LAN access. For a registry install, set `DSS_IMAGE=jessicadirt/dirt-disc-studio:0.1.0` in `.env`, then run `docker compose pull` and `docker compose up -d --wait`.
 
 No burner or tape deck is needed to build images. Allow free disk space for the final exports and several gigabytes of temporary audio for longer builds. Mastering uses one background job at a time. Native AMD64 and ARM64 validation is part of the publishing gate. The app has no accounts and binds to loopback by default.
 
