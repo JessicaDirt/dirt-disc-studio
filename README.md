@@ -1,6 +1,6 @@
 # Dirt Disc Studio
 
-**Version 0.1.0** · Self-hosted CD and cassette mastering for your local music library.
+**Version 0.1.1** · Self-hosted CD and cassette mastering for your local music library.
 
 Dirt Disc Studio turns a playlist into an audio CD, an MP3 data CD, or two cassette sides. Browse and preview your tracks, arrange a compilation, save it, and download files to use at your recording or burning workstation.
 
@@ -30,11 +30,11 @@ Use Docker Engine and Docker Compose on Linux. Create a small test music folder 
 ```sh
 cp .env.example .env
 mkdir -p music data/config data/output data/cache
-docker build --target production -t dirt-disc-studio:0.1.0 .
+docker build --target production -t dirt-disc-studio:0.1.1 .
 docker compose up -d --wait
 ```
 
-Open **http://127.0.0.1:8787** and click **Rescan**. Edit `.env` to use an existing library, set the container UID and GID, or enable trusted LAN access. For a registry install, set `DSS_IMAGE=jessicadirt/dirt-disc-studio:0.1.0` in `.env`, then run `docker compose pull` and `docker compose up -d --wait`.
+Open **http://127.0.0.1:8787** and click **Rescan**. Edit `.env` to use an existing library, set the container UID and GID, or enable trusted LAN access. For a registry install, set `DSS_IMAGE=jessicadirt/dirt-disc-studio:0.1.1` in `.env`, then run `docker compose pull` and `docker compose up -d --wait`.
 
 No burner or tape deck is needed to build images. Allow free disk space for the final exports and several gigabytes of temporary audio for longer builds. Mastering uses one background job at a time. Native AMD64 and ARM64 validation is part of the publishing gate. The app has no accounts and binds to loopback by default.
 

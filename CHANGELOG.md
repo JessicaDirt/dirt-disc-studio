@@ -1,4 +1,7 @@
 # Changelog
+## 0.1.1
+
+- Make saved-project deletion easier to find and confirm the selected project by name. Existing exports stay available.
 
 ## 0.1.0
 

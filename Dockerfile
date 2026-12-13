@@ -32,5 +32,7 @@ CMD ["python", "-m", "unittest", "-v"]
 FROM runtime AS production
 LABEL org.opencontainers.image.title="Dirt Disc Studio" \
       org.opencontainers.image.description="Self-hosted CD and cassette mastering" \
-      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.version="0.1.1" \
       org.opencontainers.image.licenses="GPL-3.0-or-later"
+LABEL org.opencontainers.image.source="https://github.com/JessicaDirt/dirt-disc-studio" \
+      org.opencontainers.image.documentation="https://github.com/JessicaDirt/dirt-disc-studio/releases/tag/v0.1.1"

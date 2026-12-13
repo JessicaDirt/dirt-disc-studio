@@ -4,7 +4,7 @@ Create the host directories before startup. The container's UID and GID need rea
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `DSS_IMAGE` | `dirt-disc-studio:0.1.0` | Image used by Compose or Portainer. Use a namespace for a registry image. |
+| `DSS_IMAGE` | `dirt-disc-studio:0.1.1` | Image used by Compose or Portainer. Use a namespace for a registry image. |
 | `BIND_IP`, `PORT` | `127.0.0.1`, `8787` | Host interface and port. |
 | `APP_PORT` | `8787` | Internal port, including the image health check. |
 | `ALLOWED_HOSTS` | Empty | Comma-separated additional hostnames or IP literals, without ports. Loopback addresses and localhost are always accepted. |

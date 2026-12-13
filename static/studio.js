@@ -332,7 +332,8 @@ async function refreshProjects() {
   const projects = await api("projects");
   el("projects").replaceChildren(new Option("Saved projects", ""));
   for (const project of projects) el("projects").add(new Option(project.title || "Untitled disc", project.id));
-  el("projects").value = projectId;
+  el("projects").value = projects.some(project => project.id === projectId) ? projectId : "";
+  el("delete").disabled = !el("projects").value;
 }
 
 async function save(duplicate = false) {
@@ -374,6 +375,7 @@ function reset() {
   projectId = "";
   entries = [];
   el("projects").value = "";
+  el("delete").disabled = true;
   el("title").value = "";
   el("artist").value = "";
   el("disc-format").value = "cdda";
@@ -525,12 +527,18 @@ listen("duplicate", async () => {
   await save(true);
   notice("Project duplicated.");
 });
+listen("projects", () => { el("delete").disabled = !el("projects").value; }, "change");
 listen("delete", async () => {
-  const id = el("projects").value;
-  if (!id || !confirm("Delete this saved project? Its completed exports will remain available.")) return;
+  const picker = el("projects");
+  const id = picker.value;
+  if (!id || !confirm(`Delete the saved project “${picker.selectedOptions[0].textContent}”? Its exports will remain available.`)) return;
   await api("projects/" + id, "DELETE");
-  if (projectId === id) projectId = "";
+  if (projectId === id) {
+    projectId = "";
+    dirty = true;
+  }
   await refreshProjects();
+  notice("Saved project deleted.");
 });
 listen("build", async () => {
   await api("projects/" + await save() + "/build", "POST");

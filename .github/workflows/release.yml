@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing approved Git tag (v0.1.0)
+        description: Existing approved Git tag (v0.1.1)
         required: true
         type: string
 permissions:
@@ -60,8 +60,8 @@ jobs:
           set -euo pipefail
           docker build --target test -t dirt-disc-studio:test .
           docker run --rm --network none dirt-disc-studio:test
-          docker build --target production -t dirt-disc-studio:0.1.0 .
-          ./scripts/check-image.sh dirt-disc-studio:0.1.0
+          docker build --target production -t dirt-disc-studio:0.1.1 .
+          ./scripts/check-image.sh dirt-disc-studio:0.1.1
           python -m pip install -r requirements-test.txt
           python -m playwright install --with-deps chromium
           ./container-smoke.sh
@@ -76,17 +76,17 @@ jobs:
           docker run --rm --user 0:0 --entrypoint sh \
             -v "$PWD/scripts/collect-sources.sh:/collect-sources.sh:ro" \
             -v /tmp/studio-sources/contents:/bundle \
-            dirt-disc-studio:0.1.0 /collect-sources.sh /bundle
+            dirt-disc-studio:0.1.1 /collect-sources.sh /bundle
           git archive --format=tar.gz --output=/tmp/studio-sources/application.tar.gz HEAD
           sudo mv /tmp/studio-sources/application.tar.gz /tmp/studio-sources/contents/
-          docker image inspect --format '{{.Id}}' dirt-disc-studio:0.1.0 > /tmp/studio-sources/contents/tested-image-id.txt
+          docker image inspect --format '{{.Id}}' dirt-disc-studio:0.1.1 > /tmp/studio-sources/contents/tested-image-id.txt
           cd /tmp/studio-sources/assets
           name="dirt-disc-studio-${TAG}-linux-${ARCH}-sources.tar.gz"
           tar -C ../contents -cf - . | gzip -1 | split -b 1400M -d - "$name.part-"
           sha256sum "$name".part-* > "$name.sha256"
           gh release upload "$TAG" "$name".part-* "$name.sha256" --repo "$GITHUB_REPOSITORY" --clobber
       - name: Save the tested image for publishing
-        run: docker save dirt-disc-studio:0.1.0 | gzip -1 > "$RUNNER_TEMP/studio-image.tar.gz"
+        run: docker save dirt-disc-studio:0.1.1 | gzip -1 > "$RUNNER_TEMP/studio-image.tar.gz"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: image-${{ matrix.arch }}
@@ -132,8 +132,8 @@ jobs:
           gh release edit "$TAG" --draft=false
           for arch in amd64 arm64; do
             docker load --input "$RUNNER_TEMP/studio-images/image-$arch/studio-image.tar.gz"
-            test "$(docker image inspect --format '{{.Architecture}}' dirt-disc-studio:0.1.0)" = "$arch"
-            docker tag dirt-disc-studio:0.1.0 "$image:$version-$arch"
+            test "$(docker image inspect --format '{{.Architecture}}' dirt-disc-studio:0.1.1)" = "$arch"
+            docker tag dirt-disc-studio:0.1.1 "$image:$version-$arch"
             docker push "$image:$version-$arch"
           done
           docker buildx imagetools create -t "$image:$version" -t "$image:latest" \

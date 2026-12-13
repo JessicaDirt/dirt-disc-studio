@@ -8,7 +8,7 @@ export MUSIC_PATH="$dirt_root/music" CONFIG_PATH="$dirt_root/config"
 export OUTPUT_PATH="$dirt_root/output" CACHE_PATH="$dirt_root/cache"
 export BIND_IP=127.0.0.1 PORT="${SMOKE_PORT:-18787}"
 export MUSIC_DIRS=/music PUID="$(id -u)" PGID="$(id -g)"
-export DSS_IMAGE="${DSS_IMAGE:-dirt-disc-studio:0.1.0}" APP_PORT=8787 CONFIG_DIR=/config OUTPUT_DIR=/output CACHE_DIR=/cache ALLOWED_HOSTS=
+export DSS_IMAGE="${DSS_IMAGE:-dirt-disc-studio:0.1.1}" APP_PORT=8787 CONFIG_DIR=/config OUTPUT_DIR=/output CACHE_DIR=/cache ALLOWED_HOSTS=
 compose() { docker compose --env-file /dev/null -p "$dirt_project" "$@"; }
 cleanup() {
   compose down --timeout 5 || true

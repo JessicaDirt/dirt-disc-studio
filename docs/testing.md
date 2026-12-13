@@ -5,7 +5,7 @@ The automated suite uses generated audio. It checks input formats, library scans
 ```sh
 docker build --target test -t dirt-disc-studio:test .
 docker run --rm --network none dirt-disc-studio:test
-docker build --target production -t dirt-disc-studio:0.1.0 .
+docker build --target production -t dirt-disc-studio:0.1.1 .
 python -m pip install -r requirements-test.txt
 python -m playwright install chromium
 ./container-smoke.sh

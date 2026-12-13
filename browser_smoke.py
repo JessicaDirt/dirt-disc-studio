@@ -105,6 +105,16 @@ def smoke(url, executable):
         expect(page.get_by_label("Saved projects")).to_have_value(
             page.get_by_label("Saved projects").locator("option", has_text="Browser cassette smoke").get_attribute("value")
         )
+        # Delete a disposable saved project while leaving the original project intact.
+        projects = page.get_by_label("Saved projects")
+        page.get_by_role("button", name="Duplicate project").click()
+        expect(projects.locator("option", has_text="Browser cassette smoke (copy)")).to_have_count(1)
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.get_by_role("button", name="Delete saved project").click()
+        expect(page.locator("#notice")).to_contain_text("Saved project deleted")
+        expect(projects.locator("option", has_text="Browser cassette smoke (copy)")).to_have_count(0)
+        expect(projects.locator("option", has_text="Browser cassette smoke")).to_have_count(1)
+        expect(page.get_by_role("link", name="Download ISO")).to_be_visible()
         page.set_viewport_size({"width": 390, "height": 844})
         overflow = page.evaluate("""() => [...document.querySelectorAll('body *')]
            .filter(el => el.getBoundingClientRect().right > innerWidth + 1)

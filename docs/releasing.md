@@ -1,6 +1,6 @@
 # Releasing Dirt Disc Studio
 
-Publish only the reviewed release repository. The first release is tagged `v0.1.0`. Its Docker Hub tags are `0.1.0` and `latest`, with architecture-specific tags for the image components.
+Publish only the reviewed release repository. The first release is tagged `v0.1.1`. Its Docker Hub tags are `0.1.1` and `latest`, with architecture-specific tags for the image components.
 
 1. Review the source tree, dependencies, screenshot and proposed GPL-3.0-or-later license. Run the local suites and inspect the native GitHub CI checks.
 2. Create public repositories named `dirt-disc-studio` on GitHub and Docker Hub under the approved namespaces. Use the official service login flows. Keep tokens out of Git and use a Docker Hub access token with push rights limited as far as the account supports.

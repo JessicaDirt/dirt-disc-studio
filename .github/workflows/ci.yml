@@ -22,8 +22,8 @@ jobs:
       - run: docker compose config --quiet
       - run: docker build --target test -t dirt-disc-studio:test .
       - run: docker run --rm --network none dirt-disc-studio:test
-      - run: docker build --target production -t dirt-disc-studio:0.1.0 .
-      - run: ./scripts/check-image.sh dirt-disc-studio:0.1.0
+      - run: docker build --target production -t dirt-disc-studio:0.1.1 .
+      - run: ./scripts/check-image.sh dirt-disc-studio:0.1.1
       - run: |
           python -m pip install -r requirements-test.txt
           python -m playwright install --with-deps chromium

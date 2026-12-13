@@ -1,6 +1,6 @@
 services:
   dirt-disc-studio:
-    image: "${DSS_IMAGE:-dirt-disc-studio:0.1.0}"
+    image: "${DSS_IMAGE:-dirt-disc-studio:0.1.1}"
     user: "${PUID:-1000}:${PGID:-1000}"
     restart: unless-stopped
     init: true
